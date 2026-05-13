@@ -1,0 +1,35 @@
+# Binaries
+/bin/
+/dist/
+*.exe
+
+# Build artifacts
+/out/
+
+# Go test cache and coverage
+*.test
+*.out
+coverage.html
+
+# e2e test dependencies — do not commit node_modules
+e2e/node_modules/
+e2e/test-results/
+e2e/playwright-report/
+
+# GeoIP database (downloaded at runtime, never committed)
+*.mmdb
+
+# Local environment overrides
+*.env.local
+.env
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Docker build cache
+.dockerignore.bak

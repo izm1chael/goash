@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>goash — reveal secret</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <main data-secret-id="{{.ID}}">
+    <h1>goash</h1>
+
+    <section id="prompt">
+      <p>Someone shared a one-time secret with you.</p>
+      <p class="warn">Reading this page will permanently destroy the secret. Make sure you can save it before clicking Reveal.</p>
+
+      <div id="passphrase-row" hidden>
+        <label for="passphrase">Passphrase</label>
+        <input id="passphrase" type="password" autocomplete="off"
+               placeholder="enter the passphrase the sender gave you">
+      </div>
+
+      <p id="passkey-note" class="note" hidden>This secret is locked with a passkey. You will be prompted to authenticate.</p>
+
+      <button id="reveal" type="button">Reveal &amp; destroy</button>
+      <p id="error" class="error" hidden></p>
+    </section>
+
+    <section id="output" hidden>
+      <label for="secret-out">Secret</label>
+      <pre id="secret-out"></pre>
+      <button id="copy" type="button">Copy</button>
+      <p class="note">This secret has been deleted from the server. Closing or reloading this page will lose it.</p>
+    </section>
+
+    <section id="gone" hidden>
+      <h2>Nothing here.</h2>
+      <p>This URL is invalid, was already read, or has expired.</p>
+      <p><a href="/">Create your own burn link</a></p>
+    </section>
+  </main>
+  <script type="module" src="/static/reveal.js"></script>
+</body>
+</html>

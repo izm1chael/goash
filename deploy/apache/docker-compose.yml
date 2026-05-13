@@ -1,0 +1,32 @@
+# Apache httpd + goash — production compose example.
+# For HTTPS, load mod_ssl in httpd.conf and mount your certificate.
+services:
+  apache:
+    image: httpd:2.4-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./httpd.conf:/usr/local/apache2/conf/httpd.conf:ro
+      # Mount TLS certificate and key for HTTPS:
+      # - ./certs/goash.crt:/usr/local/apache2/conf/ssl/goash.crt:ro
+      # - ./certs/goash.key:/usr/local/apache2/conf/ssl/goash.key:ro
+    depends_on:
+      goash:
+        condition: service_started
+    networks:
+      - proxy
+
+  goash:
+    image: ghcr.io/izm1chael/goash:latest
+    restart: unless-stopped
+    environment:
+      GOASH_BASE_URL: "https://secret.example.com"
+      GOASH_TRUSTED_PROXY_CIDRS: "172.16.0.0/12,10.0.0.0/8,192.168.0.0/16"
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    driver: bridge

@@ -1,0 +1,26 @@
+# Traefik v3 static configuration.
+# To enable automatic TLS via Let's Encrypt, uncomment certificatesResolvers
+# and update the docker-compose.yml router to use entrypoint: websecure.
+entryPoints:
+  web:
+    address: ":80"
+  websecure:
+    address: ":443"
+
+providers:
+  docker:
+    exposedByDefault: false
+
+api:
+  dashboard: false
+
+log:
+  level: WARN
+
+# certificatesResolvers:
+#   letsencrypt:
+#     acme:
+#       email: you@example.com
+#       storage: /certs/acme.json
+#       httpChallenge:
+#         entryPoint: web

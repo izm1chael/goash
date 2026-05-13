@@ -1,0 +1,40 @@
+[Unit]
+Description=goash burn-after-reading secret drop server
+Documentation=https://github.com/izm1chael/goash
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+ExecStart=/usr/local/bin/goash
+EnvironmentFile=-/etc/goash/goash.env
+Restart=on-failure
+RestartSec=5s
+User=goash
+Group=goash
+
+# Harden the service. goash is purely in-memory; it needs no filesystem
+# writes beyond the optional GeoIP mmdb path configured in goash.env.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+LockPersonality=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+MemoryDenyWriteExecute=true
+
+# If GOASH_GEOIP_PATH points here, add ReadWritePaths accordingly.
+# ReadWritePaths=/var/lib/goash
+
+[Install]
+WantedBy=multi-user.target

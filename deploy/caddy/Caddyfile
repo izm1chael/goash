@@ -1,0 +1,5 @@
+# Replace with your domain. Caddy obtains a TLS certificate automatically.
+# For local HTTP-only testing, change this to: :80
+secret.example.com {
+    reverse_proxy goash:8080
+}

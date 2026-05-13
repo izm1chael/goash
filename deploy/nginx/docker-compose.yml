@@ -1,0 +1,33 @@
+# Nginx + goash — production compose example.
+# TLS is terminated at Nginx. Mount your certificate and key and update
+# nginx.conf to add an HTTPS server block.
+services:
+  nginx:
+    image: nginx:alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      # Mount TLS certificate and key for HTTPS:
+      # - /etc/ssl/certs/secret.example.com.crt:/etc/ssl/certs/goash.crt:ro
+      # - /etc/ssl/private/secret.example.com.key:/etc/ssl/private/goash.key:ro
+    depends_on:
+      goash:
+        condition: service_started
+    networks:
+      - proxy
+
+  goash:
+    image: ghcr.io/izm1chael/goash:latest
+    restart: unless-stopped
+    environment:
+      GOASH_BASE_URL: "https://secret.example.com"
+      GOASH_TRUSTED_PROXY_CIDRS: "172.16.0.0/12,10.0.0.0/8,192.168.0.0/16"
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    driver: bridge

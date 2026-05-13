@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>goash — burn after reading</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <main>
+    <h1>goash</h1>
+    <p class="lede">Drop a secret. Get a one-time URL. It dies on first read.</p>
+
+    <form id="create-form">
+      <label for="secret">Your secret</label>
+      <textarea id="secret" name="secret" rows="6" required autofocus
+                placeholder="paste an API key, .env line, password…"></textarea>
+
+      <label for="ttl">Self-destruct after</label>
+      <select id="ttl" name="ttl">
+        <option value="300">5 minutes</option>
+        <option value="3600" selected>1 hour</option>
+        <option value="86400">24 hours</option>
+        <option value="604800">7 days</option>
+      </select>
+
+      <details id="advanced">
+        <summary>Advanced</summary>
+        <label for="passphrase">Passphrase (optional)</label>
+        <input id="passphrase" name="passphrase" type="password" autocomplete="off"
+               placeholder="recipient must enter this to read">
+        <p class="note">Send the passphrase via a different channel than the URL (e.g. URL via Teams, passphrase via SMS).</p>
+
+        <label for="max-views">Burn after this many successful reads</label>
+        <input id="max-views" name="max-views" type="number" min="1" max="100" value="1">
+
+        <label for="max-attempts">Burn after this many wrong passphrases</label>
+        <input id="max-attempts" name="max-attempts" type="number" min="1" max="10" value="3">
+
+        <label for="ip-allow">IP allowlist (optional)</label>
+        <input id="ip-allow" name="ip-allow" type="text" autocomplete="off"
+               placeholder="e.g. 10.0.0.0/8, 192.168.1.5">
+        <p class="note">Comma-separated CIDRs or bare IPs. Reads from other addresses return 404.</p>
+
+        {{if .GeoConfigured}}
+        <label for="country-allow">Country allowlist (optional)</label>
+        <input id="country-allow" name="country-allow" type="text" autocomplete="off"
+               placeholder="e.g. US, CA, GB">
+        <p class="note">Comma-separated ISO-3166 alpha-2 country codes.</p>
+        {{end}}
+
+        {{if .PasskeyConfigured}}
+        <label class="check-row">
+          <input id="use-passkey" name="use-passkey" type="checkbox">
+          <span>Lock with passkey (self-share)</span>
+        </label>
+        <p class="note">For laptop ↔ homelab transfers. The recipient device must have the same synced passkey provider (iCloud Keychain, Google Password Manager, 1Password, Bitwarden).</p>
+        {{end}}
+      </details>
+
+      <button type="submit" id="submit">Create burn link</button>
+      <p id="error" class="error" hidden></p>
+    </form>
+
+    <section id="result" hidden>
+      <p>Send this URL to the recipient. It will work exactly once.</p>
+      <div class="url-row">
+        <input id="result-url" readonly>
+        <button id="copy" type="button">Copy</button>
+      </div>
+      <p class="note">The decryption key is in the URL fragment (after <code>#</code>) — it never reaches the server.</p>
+      <p><a href="/">Send another</a></p>
+    </section>
+  </main>
+  <script type="module" src="/static/create.js"></script>
+</body>
+</html>

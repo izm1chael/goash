@@ -1,0 +1,50 @@
+# nfpm package definition for goash.
+# Build with:
+#   nfpm pkg --packager deb      --config packaging/nfpm.yaml --target dist/
+#   nfpm pkg --packager rpm      --config packaging/nfpm.yaml --target dist/
+#   nfpm pkg --packager archlinux --config packaging/nfpm.yaml --target dist/
+#
+# Override version at build time:
+#   VERSION=1.2.3 ARCH=amd64 nfpm pkg ...
+name: goash
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+version_schema: semver
+section: net
+priority: optional
+maintainer: izm1chael <izm1chael@users.noreply.github.com>
+description: |
+  goash — self-hosted burn-after-reading secret drop server.
+  Paste a secret, get a one-time URL. The secret is destroyed on first read
+  or after TTL expiry. All encryption runs in the browser; the server only
+  ever stores ciphertext. No database required.
+vendor: izm1chael
+homepage: https://github.com/izm1chael/goash
+license: MIT
+
+contents:
+  - src: ../bin/goash
+    dst: /usr/local/bin/goash
+    file_info:
+      mode: 0755
+
+  - src: ../deploy/goash.service
+    dst: /usr/lib/systemd/system/goash.service
+    file_info:
+      mode: 0644
+
+  - src: ../deploy/goash.env
+    dst: /etc/goash/goash.env
+    type: config|noreplace
+    file_info:
+      mode: 0640
+
+  - src: ../README.md
+    dst: /usr/share/doc/goash/README.md
+    file_info:
+      mode: 0644
+
+scripts:
+  postinstall: ./postinst.sh
+  postremove:  ./postrm.sh

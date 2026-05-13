@@ -1,0 +1,38 @@
+# Traefik v3 + goash — production compose example.
+# Traefik routes HTTP traffic via Docker labels. For TLS, add a Let's Encrypt
+# certificatesResolvers block to traefik.yml and update the router entrypoint.
+services:
+  traefik:
+    image: traefik:v3
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./traefik.yml:/etc/traefik/traefik.yml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - traefik_certs:/certs
+    networks:
+      - proxy
+
+  goash:
+    image: ghcr.io/izm1chael/goash:latest
+    restart: unless-stopped
+    environment:
+      GOASH_BASE_URL: "https://secret.example.com"
+      GOASH_TRUSTED_PROXY_CIDRS: "172.16.0.0/12,10.0.0.0/8,192.168.0.0/16"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.goash.rule=Host(`secret.example.com`)"
+      - "traefik.http.routers.goash.entrypoints=websecure"
+      - "traefik.http.routers.goash.tls.certresolver=letsencrypt"
+      - "traefik.http.services.goash.loadbalancer.server.port=8080"
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    driver: bridge
+
+volumes:
+  traefik_certs:
